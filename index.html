@@ -1,219 +1,344 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <title>Snake Game</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <style>
-        body {
-            margin: 0;
-            background-color: #000;
-            overflow: hidden;
-        }
-        canvas {
-            display: block;
-            background-color: #000;
-            touch-action: none;
-        }
-        #score {
-            position: absolute;
-            color: #fff;
-            font-size: 20px;
-            top: 10px;
-            left: 10px;
-            z-index: 1;
-            font-family: Arial, sans-serif;
-        }
-        #gameOver {
-            position: absolute;
-            color: #fff;
-            font-size: 40px;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 1;
-            font-family: Arial, sans-serif;
-            display: none;
-            text-align: center;
-        }
-        #restartButton {
-            margin-top: 20px;
-            padding: 10px 20px;
-            font-size: 20px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konsultacje IT & AI — 30 min</title>
+  <meta name="description" content="10 lat pracy w rozwoju oprogramowania, wyższe wykształcenie informatyczne, duże doświadczenie z agentami AI. Zarezerwuj 30-minutową rozmowę." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #111317;
+      --surface: #181b21;
+      --surface-hover: #20242c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #3b82f6;
+      --status-green: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 20% 0%, rgba(59, 130, 246, 0.07), transparent 45%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2rem 1.25rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    /* Lewa kolumna - Profil */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      position: sticky;
+      top: 2rem;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #d1fae5;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--status-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--status-green);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .role {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 0.2rem;
+    }
+
+    .bio {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .bio strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #d1d5db;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      border-radius: 8px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .linkedin-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.8rem 1.2rem;
+      background: var(--surface-hover);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .linkedin-btn:hover {
+      background: #282d37;
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    .linkedin-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    /* Prawa kolumna - Kalendarz */
+    .calendar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    .calendar-header {
+      margin-bottom: 1.25rem;
+    }
+
+    .calendar-header h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.35rem;
+    }
+
+    .calendar-header p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .calendar-embed-wrapper {
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0b0d10;
+      border: 1px solid var(--border);
+    }
+
+    #my-cal-inline {
+      width: 100%;
+      height: 660px;
+    }
+
+    #my-cal-inline iframe {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    footer {
+      max-width: 1120px;
+      width: 100%;
+      margin: 2.5rem auto 0;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsywność */
+    @media (max-width: 920px) {
+      .container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .profile-card {
+        position: static;
+      }
+
+      .profile-card,
+      .calendar-card {
+        padding: 1.5rem;
+      }
+    }
+  </style>
 </head>
 <body>
-    <div id="score">Wynik: 0</div>
-    <div id="gameOver">
-        <div>Koniec gry!</div>
-        <button id="restartButton">Zagraj ponownie</button>
-    </div>
-    <canvas id="gameCanvas"></canvas>
-    <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const scoreElement = document.getElementById('score');
-        const gameOverElement = document.getElementById('gameOver');
-        const restartButton = document.getElementById('restartButton');
 
-        let canvasSize;
-        let tileSize;
-        let snake;
-        let apple;
-        let direction;
-        let score;
-        let gameInterval;
-        let touchStartX = 0;
-        let touchStartY = 0;
+  <main class="container">
+    <!-- LEWA KOLUMNA: O MNIE -->
+    <aside class="profile-card">
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        Bezpłatna konsultacja • 30 min
+      </div>
 
-        function init() {
-            resizeCanvas();
-            snake = [{ x: 10, y: 10 }];
-            apple = { x: 15, y: 15 };
-            direction = { x: 1, y: 0 }; // Ustawienie początkowego kierunku ruchu
-            score = 0;
-            scoreElement.textContent = 'Wynik: ' + score;
-            gameOverElement.style.display = 'none';
-            clearInterval(gameInterval);
-            gameInterval = setInterval(gameLoop, 100);
-        }
+      <div class="profile-header">
+        <img src="avatar.jpg" alt="Zdjęcie profilowe" class="avatar" />
+        <div>
+          <h1>Przemysław</h1>
+          <p class="role">Senior Software Engineer & AI</p>
+        </div>
+      </div>
 
-        function resizeCanvas() {
-            canvasSize = Math.min(window.innerWidth, window.innerHeight);
-            canvas.width = canvasSize;
-            canvas.height = canvasSize;
-            tileSize = canvasSize / 20;
-        }
+      <p class="bio">
+        <strong>10 lat pracy w rozwoju oprogramowania</strong>, wyższe wykształcenie informatyczne oraz duże doświadczenie z <strong>agentami AI</strong>.
+        <br /><br />
+        Na co dzień pracuję przy dużych systemach, backendzie, infrastrukturze i bezpieczeństwie danych. Chętnie posłucham o problemach w Twoim biznesie i sprawdzę, czy mogę pomóc je rozwiązać.
+      </p>
 
-        window.addEventListener('resize', resizeCanvas);
+      <div class="tags">
+        <span class="tag">10 lat doświadczenia</span>
+        <span class="tag">Computer Science</span>
+        <span class="tag">Agenci AI</span>
+        <span class="tag">Backend & Systemy</span>
+        <span class="tag">Bezpieczeństwo danych</span>
+      </div>
 
-        function gameLoop() {
-            update();
-            draw();
-        }
+      <div class="divider"></div>
 
-        function update() {
-            const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+      <a href="https://www.linkedin.com/in/prz-mag/" target="_blank" rel="noopener noreferrer" class="linkedin-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+        </svg>
+        Zobacz mój profil na LinkedIn
+      </a>
+    </aside>
 
-            // Sprawdzenie kolizji ze ścianami
-            if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20) {
-                gameOver();
+    <!-- PRAWA KOLUMNA: KALENDARZ -->
+    <section class="calendar-card">
+      <div class="calendar-header">
+        <h2>30 minut spotkania zarezerwujesz tutaj</h2>
+        <p>Wybierz dogodny termin. Rozmowa jest niezobowiązująca — omówimy Twój problem lub pomysł na optymalizację.</p>
+      </div>
+
+      <div class="calendar-embed-wrapper">
+        <div id="my-cal-inline"></div>
+        <script type="text/javascript">
+          (function (C, A, L) {
+            let p = function (a, ar) { a.q.push(ar); };
+            let d = C.document;
+            C.Cal = C.Cal || function () {
+              let cal = C.Cal;
+              let ar = arguments;
+              if (!cal.loaded) {
+                cal.ns = {};
+                cal.q = cal.q || [];
+                d.head.appendChild(d.createElement("script")).src = A;
+                cal.loaded = true;
+              }
+              if (ar[0] === L) {
+                const api = function () { p(api, arguments); };
+                const namespace = ar[1];
+                api.q = api.q || [];
+                if (typeof namespace === "string") {
+                  cal.ns[namespace] = cal.ns[namespace] || api;
+                  p(cal.ns[namespace], ar);
+                  p(cal, ["initNamespace", namespace]);
+                } else p(cal, ar);
                 return;
-            }
+              }
+              p(cal, ar);
+            };
+          })(window, "https://app.cal.com/embed/embed.js", "init");
+          Cal("init", { origin: "https://cal.com" });
+          Cal("inline", {
+            elementOrSelector: "#my-cal-inline",
+            config: { layout: "month_view", theme: "dark" },
+            calLink: "przemysław-magiera-m5ai7v/30min"
+          });
+          Cal("ui", { hideEventTypeDetails: false, layout: "month_view", theme: "dark" });
+        </script>
+      </div>
+    </section>
+  </main>
 
-            // Sprawdzenie kolizji z samym sobą (pomijając głowę)
-            for (let i = 1; i < snake.length; i++) {
-                let segment = snake[i];
-                if (head.x === segment.x && head.y === segment.y) {
-                    gameOver();
-                    return;
-                }
-            }
+  <footer>
+    © 2026 • Bezpośrednia konsultacja inżynierska
+  </footer>
 
-            snake.unshift(head);
-
-            // Sprawdzenie, czy zjedzono jabłko
-            if (head.x === apple.x && head.y === apple.y) {
-                score++;
-                scoreElement.textContent = 'Wynik: ' + score;
-                placeApple();
-            } else {
-                snake.pop();
-            }
-        }
-
-        function draw() {
-            ctx.fillStyle = '#000';
-            ctx.fillRect(0, 0, canvasSize, canvasSize);
-
-            // Rysowanie jabłka
-            ctx.fillStyle = 'red';
-            ctx.fillRect(apple.x * tileSize, apple.y * tileSize, tileSize, tileSize);
-
-            // Rysowanie węża
-            ctx.fillStyle = 'lime';
-            for (let segment of snake) {
-                ctx.fillRect(segment.x * tileSize, segment.y * tileSize, tileSize, tileSize);
-            }
-        }
-
-        function placeApple() {
-            apple.x = Math.floor(Math.random() * 20);
-            apple.y = Math.floor(Math.random() * 20);
-            // Upewnij się, że jabłko nie pojawi się na wężu
-            for (let segment of snake) {
-                if (apple.x === segment.x && apple.y === segment.y) {
-                    placeApple();
-                    break;
-                }
-            }
-        }
-
-        function gameOver() {
-            clearInterval(gameInterval);
-            gameOverElement.style.display = 'block';
-        }
-
-        document.addEventListener('keydown', function (e) {
-            switch (e.keyCode) {
-                case 37: // lewo
-                    if (direction.x !== 1) {
-                        direction = { x: -1, y: 0 };
-                    }
-                    break;
-                case 38: // góra
-                    if (direction.y !== 1) {
-                        direction = { x: 0, y: -1 };
-                    }
-                    break;
-                case 39: // prawo
-                    if (direction.x !== -1) {
-                        direction = { x: 1, y: 0 };
-                    }
-                    break;
-                case 40: // dół
-                    if (direction.y !== -1) {
-                        direction = { x: 0, y: 1 };
-                    }
-                    break;
-            }
-        });
-
-        // Obsługa sterowania dotykowego
-        canvas.addEventListener('touchstart', function (e) {
-            const touch = e.touches[0];
-            touchStartX = touch.clientX;
-            touchStartY = touch.clientY;
-        });
-
-        canvas.addEventListener('touchmove', function (e) {
-            e.preventDefault();
-        }, { passive: false });
-
-        canvas.addEventListener('touchend', function (e) {
-            const touch = e.changedTouches[0];
-            const deltaX = touch.clientX - touchStartX;
-            const deltaY = touch.clientY - touchStartY;
-
-            if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                if (deltaX > 0 && direction.x !== -1) {
-                    direction = { x: 1, y: 0 }; // prawo
-                } else if (deltaX < 0 && direction.x !== 1) {
-                    direction = { x: -1, y: 0 }; // lewo
-                }
-            } else {
-                if (deltaY > 0 && direction.y !== -1) {
-                    direction = { x: 0, y: 1 }; // dół
-                } else if (deltaY < 0 && direction.y !== 1) {
-                    direction = { x: 0, y: -1 }; // góra
-                }
-            }
-        });
-
-        restartButton.addEventListener('click', init);
-
-        init();
-    </script>
 </body>
 </html>
